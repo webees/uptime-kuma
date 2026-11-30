@@ -136,10 +136,10 @@ RUN set -eu \
 # Kuma's application source.
 RUN cd /app \
     && npm pkg set \
-        "overrides.@louislam/sqlite3.tar=8.0.2" \
-        "overrides.@mapbox/node-pre-gyp.tar=8.0.2" \
-        "overrides.node-gyp.tar=8.0.2" \
-        "overrides.cacache.tar=8.0.2" \
+        "overrides.@louislam/sqlite3.tar=8.0.3" \
+        "overrides.@mapbox/node-pre-gyp.tar=8.0.3" \
+        "overrides.node-gyp.tar=8.0.3" \
+        "overrides.cacache.tar=8.0.3" \
     && npm install --save-exact --omit=dev --no-audit --no-fund \
         @azure/identity@4.14.1 \
         @azure/msal-node@7.2.3 \
@@ -148,12 +148,12 @@ RUN cd /app \
         body-parser@2.4.0 \
         follow-redirects@1.16.3 \
         jsonata@2.3.0 \
-        liquidjs@10.30.1 \
-        mysql2@3.24.6 \
-        nodemailer@10.6.1 \
+        liquidjs@10.31.0 \
+        mysql2@3.26.0 \
+        nodemailer@10.6.2 \
         protobufjs@8.8.1 \
         redbean-node@0.4.0 \
-        tar@8.0.2 \
+        tar@8.0.3 \
         ws@8.23.1 \
     # The runtime never installs packages. Removing the generated root lockfile
     # and package-shipped historical lockfiles stops image scanners from
