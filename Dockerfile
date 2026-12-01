@@ -1,17 +1,17 @@
 # ╔═══════════════════════════════════════════════════════════════════════════╗
 # ║ Uptime Kuma Deployment                                                    ║
 # ╚═══════════════════════════════════════════════════════════════════════════╝
-ARG UPTIME_KUMA_VERSION=2.5.12
+ARG UPTIME_KUMA_VERSION=2.5.13
 
 # Pinned index digest: a retagged beta can never silently change the base.
-FROM louislam/uptime-kuma:${UPTIME_KUMA_VERSION}@sha256:8e4b6bef96417ec98a35dc103c99cc64fc229a01e584e56d95d9004d2003c02a
+FROM louislam/uptime-kuma:${UPTIME_KUMA_VERSION}@sha256:d4cc60d8f4f2b103425ae4206ddbb2f2cc8f01b3280c7b9f9b4f1a5dc9eb279e
 
 # ── Build Args ────────────────────────────────────────────────────────────────
 ARG TARGETARCH
-ARG SUPERCRONIC_URL=https://github.com/aptible/supercronic/releases/download/v0.2.51/supercronic-linux-${TARGETARCH}
+ARG SUPERCRONIC_URL=https://github.com/aptible/supercronic/releases/download/v0.2.52/supercronic-linux-${TARGETARCH}
 # sha256 of the release asset per architecture, verified before use.
-ARG SUPERCRONIC_SHA256_amd64=cc232108374e8e2b537045f2d5eaa1229f619db314c3ba6a14d38b35dc0aa123
-ARG SUPERCRONIC_SHA256_arm64=4ae22576a78223d8ccdf5f3b3660a5cbb5288416bf0ca96afc4a36d195932b94
+ARG SUPERCRONIC_SHA256_amd64=e618162b8c48b42027460defcfebf68349011c99c65e263a9965623a035be48f
+ARG SUPERCRONIC_SHA256_arm64=24b5a952bd025cb4d49f900b9c68e3d7c525e155296b08457cb9bc6514be2a1d
 
 # cloudflared is compiled from a pinned source commit so its embedded Go
 # dependency graph can be patched before Trivy evaluates the runtime image.
@@ -136,10 +136,10 @@ RUN set -eu \
 # Kuma's application source.
 RUN cd /app \
     && npm pkg set \
-        "overrides.@louislam/sqlite3.tar=8.0.3" \
-        "overrides.@mapbox/node-pre-gyp.tar=8.0.3" \
-        "overrides.node-gyp.tar=8.0.3" \
-        "overrides.cacache.tar=8.0.3" \
+        "overrides.@louislam/sqlite3.tar=8.0.4" \
+        "overrides.@mapbox/node-pre-gyp.tar=8.0.4" \
+        "overrides.node-gyp.tar=8.0.4" \
+        "overrides.cacache.tar=8.0.4" \
     && npm install --save-exact --omit=dev --no-audit --no-fund \
         @azure/identity@4.14.1 \
         @azure/msal-node@7.2.3 \
@@ -153,7 +153,7 @@ RUN cd /app \
         nodemailer@10.6.2 \
         protobufjs@8.8.1 \
         redbean-node@0.4.0 \
-        tar@8.0.3 \
+        tar@8.0.4 \
         ws@8.23.1 \
     # The runtime never installs packages. Removing the generated root lockfile
     # and package-shipped historical lockfiles stops image scanners from
