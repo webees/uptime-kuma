@@ -168,6 +168,9 @@ RUN cd /app \
     # installed node_modules tree and its hidden metadata remain intact.
     && rm -f /app/package-lock.json \
     && find /app/node_modules -type f -name package-lock.json -delete \
+    # The npm cache contains synthetic credential fixtures as well as tarballs;
+    # neither is part of the runtime contract.
+    && rm -rf /root/.npm \
     # npm is a build-time tool here. Removing it and its wrappers keeps the
     # runtime image's dependency surface limited to what the application uses.
     && rm -rf /usr/local/lib/node_modules/npm \

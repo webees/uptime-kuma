@@ -127,6 +127,13 @@ process.stdout.write(JSON.stringify(entries));
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_npm_cache_is_not_in_the_runtime(self) -> None:
+        result = docker(
+            "run", "--rm", "--entrypoint", "sh", IMAGE, "-c",
+            "if test -e /root/.npm; then echo '/root/.npm is present'; exit 10; fi",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_runtime_dependencies_are_not_downgraded(self) -> None:
         script = r'''
 const fs = require("fs");

@@ -14,8 +14,8 @@ The recurring pattern is not only missing code; it is removing an existing
 invariant while optimizing line count. Commit identifiers below are evidence,
 not exceptions to the rules.
 
-Audit baseline: every commit reachable through `0481d3b` on 2026-12-02,
-extending the previous baseline at `4b294fa`. Every later round must extend that
+Audit baseline: every commit reachable through `c89f160` on 2026-12-02,
+extending the previous baseline at `0481d3b`. Every later round must extend that
 audit to every commit reachable at its start. The count is not written here: it
 changes the moment the commit recording it merges, so `scripts/round_open.py`
 derives it, and `--require-closed --entry "$BASE"` fails the PR whose baseline
@@ -705,7 +705,9 @@ the direct `ws` pin without allowing a downgrade; and
 `tests/test_upstream_deps.py:test_divergent_ws_override_fails_closed` rejects a
 nested override that drifts from that pin. The image contract
 `tests/test_image_contracts.py:test_nested_websocket_clients_use_the_patched_ws`
-proves both client resolution paths reach the patched `ws`.
+proves both client resolution paths reach the patched `ws`; and
+`tests/test_image_contracts.py:test_npm_cache_is_not_in_the_runtime` proves the
+build-only npm cache is absent from the runtime image.
 `tests/test_recurring_gate.py:test_container_security_mutations_turn_red`
 derives the live `ws@` pin before forcing a downgrade, so a dependency bump
 cannot silently remove that mutation. The same suite rejects deprecated,
