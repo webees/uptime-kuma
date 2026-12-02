@@ -76,11 +76,13 @@ class NpmPinTest(unittest.TestCase):
         upstream.DOCKERFILE = self.dockerfile
         self.addCleanup(setattr, upstream, "DOCKERFILE", self.original_dockerfile)
 
-    def test_every_direct_package_and_tar_override_is_discovered(self) -> None:
-        direct, overrides = upstream.current_npm()
+    def test_every_direct_package_and_override_is_discovered(self) -> None:
+        direct, overrides, ws_overrides = upstream.current_npm()
         self.assertEqual(set(direct), set(upstream.DIRECT_NPM_PACKAGES))
         self.assertEqual(set(overrides), set(upstream.TAR_OVERRIDE_PACKAGES))
         self.assertEqual(set(overrides.values()), {direct["tar"]})
+        self.assertEqual(set(ws_overrides), set(upstream.WS_OVERRIDE_PACKAGES))
+        self.assertEqual(set(ws_overrides.values()), {direct["ws"]})
         parsed = upstream.parse_npm_versions(
             json.dumps(direct, separators=(",", ":"), sort_keys=True)
         )
@@ -91,6 +93,7 @@ class NpmPinTest(unittest.TestCase):
         npm_want = upstream.current_npm()[0]
         npm_want["axios"] = next_major(npm_want["axios"])
         npm_want["tar"] = next_patch(npm_want["tar"])
+        npm_want["ws"] = next_patch(npm_want["ws"])
         output = Path(self.temp.name) / "github-output"
         stdout = io.StringIO()
         with contextlib.redirect_stdout(stdout):
@@ -100,6 +103,7 @@ class NpmPinTest(unittest.TestCase):
         self.assertIn("bump=major", emitted)
         self.assertIn("diff npm axios:", stdout.getvalue())
         self.assertIn("diff npm override @louislam/sqlite3.tar:", stdout.getvalue())
+        self.assertIn("diff npm override engine.io-client.ws:", stdout.getvalue())
 
     def test_unchanged_pins_do_not_claim_an_update(self) -> None:
         output = Path(self.temp.name) / "github-output"
@@ -127,8 +131,10 @@ class NpmPinTest(unittest.TestCase):
         npm_want = upstream.current_npm()[0]
         old_axios = npm_want["axios"]
         old_tar = npm_want["tar"]
+        old_ws = npm_want["ws"]
         npm_want["axios"] = next_major(old_axios)
         npm_want["tar"] = next_patch(old_tar)
+        npm_want["ws"] = next_patch(old_ws)
         output = Path(self.temp.name) / "github-output"
         with contextlib.redirect_stdout(io.StringIO()):
             upstream.apply(upstream.current(), npm_want, output)
@@ -136,6 +142,8 @@ class NpmPinTest(unittest.TestCase):
         self.assertIn(f"        axios@{npm_want['axios']} \\", text)
         for package in upstream.TAR_OVERRIDE_PACKAGES:
             self.assertIn(f'        "overrides.{package}.tar={npm_want["tar"]}" \\', text)
+        for package in upstream.WS_OVERRIDE_PACKAGES:
+            self.assertIn(f'        "overrides[{package}].ws={npm_want["ws"]}" \\', text)
         self.assertNotIn(f"        axios@{old_axios} \\", text)
         self.assertNotIn(f'"overrides.@louislam/sqlite3.tar={old_tar}"', text)
         self.assertIn(f"ARG UPTIME_KUMA_VERSION={upstream.current()['uptime_version']}", text)
@@ -151,6 +159,29 @@ class NpmPinTest(unittest.TestCase):
         )
         with self.assertRaises(upstream.Refused):
             upstream.current_npm(text)
+
+    def test_divergent_ws_override_fails_closed(self) -> None:
+        direct = upstream.current_npm()[0]
+        text = self.dockerfile.read_text(encoding="utf-8")
+        text = text.replace(
+            f'"overrides[engine.io-client].ws={direct["ws"]}"',
+            f'"overrides[engine.io-client].ws={previous_patch(direct["ws"])}"',
+            1,
+        )
+        with self.assertRaises(upstream.Refused):
+            upstream.current_npm(text)
+
+    def test_compare_and_apply_do_not_downgrade_ws_overrides(self) -> None:
+        npm_want = upstream.current_npm()[0]
+        npm_want["ws"] = previous_patch(npm_want["ws"])
+        output = Path(self.temp.name) / "github-output"
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            upstream.compare(upstream.current(), npm_want, output)
+        self.assertIn("changed=false", output.read_text(encoding="utf-8"))
+        self.assertIn("ahead of latest", stdout.getvalue())
+        with self.assertRaises(upstream.Refused):
+            upstream.apply(upstream.current(), npm_want, None)
 
     def test_apply_refuses_a_missing_package_anchor(self) -> None:
         ws_version = upstream.current_npm()[0]["ws"]

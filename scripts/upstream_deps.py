@@ -3,9 +3,10 @@
 
 `Dockerfile` pins five moving image/tool values and the exact direct Node.js
 runtime packages installed on top of the upstream release. The tar overrides
-for installer-only trees move with the direct `tar` pin. A human cannot keep
-reading those public sources every day, and a stale pin means security fixes
-never reach the image.
+for installer-only trees move with the direct `tar` pin, and nested `ws`
+overrides move with the direct `ws` pin. A human cannot keep reading those
+public sources every day, and a stale pin means security fixes never reach the
+image.
 
     upstream_deps.py resolve [--github-output PATH]
     upstream_deps.py compare --uptime-version V --uptime-digest D ...
@@ -83,6 +84,11 @@ TAR_OVERRIDE_PACKAGES = (
     "@mapbox/node-pre-gyp",
     "node-gyp",
     "cacache",
+)
+
+WS_OVERRIDE_PACKAGES = (
+    "engine.io-client",
+    "socket.io-adapter",
 )
 
 
@@ -307,6 +313,14 @@ NPM_OVERRIDE_PATTERNS = {
     for package in TAR_OVERRIDE_PACKAGES
 }
 
+NPM_WS_OVERRIDE_PATTERNS = {
+    package: re.compile(
+        rf'(?m)^        "overrides\[{re.escape(package)}\]\.ws='
+        rf'(?P<v>[0-9]+\.[0-9]+\.[0-9]+)"[ \t]*\\$'
+    )
+    for package in WS_OVERRIDE_PACKAGES
+}
+
 NPM_REWRITES = {
     package: f"        {package}@{{value}} \\" for package in DIRECT_NPM_PACKAGES
 }
@@ -314,6 +328,11 @@ NPM_REWRITES = {
 NPM_OVERRIDE_REWRITES = {
     package: f'        "overrides.{package}.tar={{value}}" \\'
     for package in TAR_OVERRIDE_PACKAGES
+}
+
+NPM_WS_OVERRIDE_REWRITES = {
+    package: f'        "overrides[{package}].ws={{value}}" \\'
+    for package in WS_OVERRIDE_PACKAGES
 }
 
 
@@ -329,7 +348,9 @@ def current() -> dict[str, str]:
     return found
 
 
-def current_npm(text: str | None = None) -> tuple[dict[str, str], dict[str, str]]:
+def current_npm(
+    text: str | None = None,
+) -> tuple[dict[str, str], dict[str, str], dict[str, str]]:
     """The direct npm pins and installer-only tar overrides in the Dockerfile."""
     if text is None:
         text = DOCKERFILE.read_text(encoding="utf-8")
@@ -345,11 +366,25 @@ def current_npm(text: str | None = None) -> tuple[dict[str, str], dict[str, str]
         if len(matches) != 1:
             raise Refused(f"{DOCKERFILE} names tar override {package} {len(matches)} times, expected once")
         overrides[package] = matches[0]
+    ws_overrides: dict[str, str] = {}
+    for package, pattern in NPM_WS_OVERRIDE_PATTERNS.items():
+        matches = pattern.findall(text)
+        if len(matches) != 1:
+            raise Refused(f"{DOCKERFILE} names ws override {package} {len(matches)} times, expected once")
+        ws_overrides[package] = matches[0]
     expected_tar = direct["tar"]
     divergent = {package: value for package, value in overrides.items() if value != expected_tar}
     if divergent:
         raise Refused(f"{DOCKERFILE} tar overrides disagree with tar {expected_tar}: {divergent}")
-    return direct, overrides
+    expected_ws = direct["ws"]
+    divergent_ws = {
+        package: value for package, value in ws_overrides.items() if value != expected_ws
+    }
+    if divergent_ws:
+        raise Refused(
+            f"{DOCKERFILE} ws overrides disagree with ws {expected_ws}: {divergent_ws}"
+        )
+    return direct, overrides, ws_overrides
 
 
 def parse_npm_versions(raw: str) -> dict[str, str]:
@@ -405,10 +440,10 @@ ORDER = {"patch": 0, "minor": 1, "major": 2, "prerelease": 3, "downgrade": 4}
 
 
 def compare_npm(
-    want: dict[str, str], have: tuple[dict[str, str], dict[str, str]]
+    want: dict[str, str], have: tuple[dict[str, str], dict[str, str], dict[str, str]]
 ) -> tuple[bool, str]:
-    """Compare direct packages and keep every tar override tied to `tar`."""
-    direct, overrides = have
+    """Compare direct packages and keep every nested override tied to its pin."""
+    direct, overrides, ws_overrides = have
     changed = False
     biggest = "patch"
     for package in DIRECT_NPM_PACKAGES:
@@ -436,6 +471,19 @@ def compare_npm(
         print(f"diff npm override {package}.tar: {overrides[package]} -> {expected_tar}")
         kind = bump_kind("tar", overrides[package], expected_tar)
         biggest = max(biggest, kind, key=lambda item: ORDER[item])
+    expected_ws = want["ws"]
+    if bump_kind("ws", direct["ws"], expected_ws) == "downgrade":
+        for package in WS_OVERRIDE_PACKAGES:
+            print(f"ok   npm override {package}.ws follows ahead-of-latest ws {direct['ws']}")
+    else:
+        for package in WS_OVERRIDE_PACKAGES:
+            if ws_overrides[package] == expected_ws:
+                print(f"ok   npm override {package}.ws")
+                continue
+            changed = True
+            print(f"diff npm override {package}.ws: {ws_overrides[package]} -> {expected_ws}")
+            kind = bump_kind("ws", ws_overrides[package], expected_ws)
+            biggest = max(biggest, kind, key=lambda item: ORDER[item])
     return changed, biggest
 
 
@@ -477,7 +525,7 @@ def apply(
         if count != 1:
             raise Refused(f"{DOCKERFILE} no longer names {name} exactly once")
     if npm_want is not None:
-        current_direct, _ = current_npm(text)
+        current_direct, _, _ = current_npm(text)
         for package in DIRECT_NPM_PACKAGES:
             if bump_kind(package, current_direct[package], npm_want[package]) == "downgrade":
                 raise Refused(f"refusing to downgrade npm package {package}")
@@ -491,6 +539,13 @@ def apply(
             text, count = NPM_OVERRIDE_PATTERNS[package].subn(lambda _: replacement, text, count=1)
             if count != 1:
                 raise Refused(f"{DOCKERFILE} no longer names tar override {package} exactly once")
+        for package in WS_OVERRIDE_PACKAGES:
+            replacement = NPM_WS_OVERRIDE_REWRITES[package].format(value=npm_want["ws"])
+            text, count = NPM_WS_OVERRIDE_PATTERNS[package].subn(
+                lambda _: replacement, text, count=1
+            )
+            if count != 1:
+                raise Refused(f"{DOCKERFILE} no longer names ws override {package} exactly once")
     DOCKERFILE.write_text(text, encoding="utf-8")
     print(f"updated {DOCKERFILE}")
     emit("applied", "true", out)

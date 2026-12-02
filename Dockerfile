@@ -135,11 +135,17 @@ RUN set -eu \
 # installer-only tar versions to the patched release without changing Uptime
 # Kuma's application source.
 RUN cd /app \
+    && rm -f package-lock.json \
+    && rm -rf \
+        node_modules/engine.io-client/node_modules/ws \
+        node_modules/socket.io-adapter/node_modules/ws \
     && npm pkg set \
         "overrides.@louislam/sqlite3.tar=8.0.4" \
         "overrides.@mapbox/node-pre-gyp.tar=8.0.4" \
         "overrides.node-gyp.tar=8.0.4" \
         "overrides.cacache.tar=8.0.4" \
+        "overrides[engine.io-client].ws=8.23.1" \
+        "overrides[socket.io-adapter].ws=8.23.1" \
     && npm install --save-exact --omit=dev --no-audit --no-fund \
         @azure/identity@4.14.1 \
         @azure/msal-node@7.2.3 \
