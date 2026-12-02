@@ -14,8 +14,8 @@ The recurring pattern is not only missing code; it is removing an existing
 invariant while optimizing line count. Commit identifiers below are evidence,
 not exceptions to the rules.
 
-Audit baseline: every commit reachable through `4b294fa` on 2026-12-02,
-extending the previous baseline at `15eb044`. Every later round must extend that
+Audit baseline: every commit reachable through `0481d3b` on 2026-12-02,
+extending the previous baseline at `4b294fa`. Every later round must extend that
 audit to every commit reachable at its start. The count is not written here: it
 changes the moment the commit recording it merges, so `scripts/round_open.py`
 derives it, and `--require-closed --entry "$BASE"` fails the PR whose baseline
@@ -699,6 +699,13 @@ proves a `504` recovers on the next bounded attempt;
 proves a `404` fails immediately; and
 `tests/test_upstream_deps.py:test_transient_failure_retries_are_bounded`
 proves the `2s`/`4s` sequence stops after three attempts.
+`tests/test_upstream_deps.py:test_compare_and_apply_do_not_downgrade_ws_overrides`
+proves the nested `engine.io-client` and `socket.io-adapter` overrides follow
+the direct `ws` pin without allowing a downgrade; and
+`tests/test_upstream_deps.py:test_divergent_ws_override_fails_closed` rejects a
+nested override that drifts from that pin. The image contract
+`tests/test_image_contracts.py:test_nested_websocket_clients_use_the_patched_ws`
+proves both client resolution paths reach the patched `ws`.
 `tests/test_recurring_gate.py:test_container_security_mutations_turn_red`
 derives the live `ws@` pin before forcing a downgrade, so a dependency bump
 cannot silently remove that mutation. The same suite rejects deprecated,

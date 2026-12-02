@@ -162,6 +162,22 @@ process.stdout.write(JSON.stringify(versions));
                 installed = tuple(int(part) for part in versions[package].split("."))
                 self.assertGreaterEqual(installed, minimum)
 
+    def test_nested_websocket_clients_use_the_patched_ws(self) -> None:
+        result = docker(
+            "run", "--rm", "--entrypoint", "node", IMAGE, "-e",
+            (
+                "const fs=require('fs');"
+                "const packages=['engine.io-client','socket.io-adapter'];"
+                "for (const p of packages) {"
+                "const path=require.resolve('ws/package.json',"
+                "{paths:[`/app/node_modules/${p}`]});"
+                "const v=JSON.parse(fs.readFileSync(path)).version;"
+                "if (v!=='8.23.1') { console.error(`${p}: ${v}`); process.exit(1); }"
+                "}"
+            ),
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_smtp_without_a_peer_field_leaves_a_private_empty_file(self) -> None:
         result = docker(
             "run", "--rm", "--entrypoint", "bash", IMAGE, "-c",
