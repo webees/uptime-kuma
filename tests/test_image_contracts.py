@@ -19,6 +19,7 @@ MIN_RUNTIME_DEPENDENCIES = {
     "@grpc/grpc-js": (1, 14, 7),
     "axios": (0, 34, 0),
     "body-parser": (1, 20, 9),
+    "engine.io": (6, 6, 12),
     "follow-redirects": (1, 16, 2),
     "jsonata": (2, 2, 1),
     "liquidjs": (10, 30, 1),

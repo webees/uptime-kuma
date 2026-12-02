@@ -146,6 +146,7 @@ RUN cd /app \
         @grpc/grpc-js@1.14.7 \
         axios@1.21.1 \
         body-parser@2.4.0 \
+        engine.io@6.6.13 \
         follow-redirects@1.16.3 \
         jsonata@2.3.0 \
         liquidjs@10.31.0 \

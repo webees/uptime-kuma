@@ -63,6 +63,7 @@ DIRECT_NPM_PACKAGES = (
     "@grpc/grpc-js",
     "axios",
     "body-parser",
+    "engine.io",
     "follow-redirects",
     "jsonata",
     "liquidjs",
