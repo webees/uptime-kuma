@@ -705,7 +705,9 @@ the direct `ws` pin without allowing a downgrade; and
 `tests/test_upstream_deps.py:test_divergent_ws_override_fails_closed` rejects a
 nested override that drifts from that pin. The image contract
 `tests/test_image_contracts.py:test_nested_websocket_clients_use_the_patched_ws`
-proves both client resolution paths reach the patched `ws`.
+proves both client resolution paths reach the patched `ws`; and
+`tests/test_image_contracts.py:test_npm_cache_is_not_in_the_runtime` proves the
+build-only npm cache is absent from the runtime image.
 `tests/test_recurring_gate.py:test_container_security_mutations_turn_red`
 derives the live `ws@` pin before forcing a downgrade, so a dependency bump
 cannot silently remove that mutation. The same suite rejects deprecated,
