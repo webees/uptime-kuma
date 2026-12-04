@@ -140,10 +140,10 @@ RUN cd /app \
         node_modules/engine.io-client/node_modules/ws \
         node_modules/socket.io-adapter/node_modules/ws \
     && npm pkg set \
-        "overrides.@louislam/sqlite3.tar=8.1.0" \
-        "overrides.@mapbox/node-pre-gyp.tar=8.1.0" \
-        "overrides.node-gyp.tar=8.1.0" \
-        "overrides.cacache.tar=8.1.0" \
+        "overrides.@louislam/sqlite3.tar=8.1.2" \
+        "overrides.@mapbox/node-pre-gyp.tar=8.1.2" \
+        "overrides.node-gyp.tar=8.1.2" \
+        "overrides.cacache.tar=8.1.2" \
         "overrides[engine.io-client].ws=8.23.1" \
         "overrides[socket.io-adapter].ws=8.23.1" \
     && npm install --save-exact --omit=dev --no-audit --no-fund \
@@ -154,13 +154,13 @@ RUN cd /app \
         body-parser@2.4.0 \
         engine.io@6.6.13 \
         follow-redirects@1.16.3 \
-        jsonata@2.3.0 \
+        jsonata@2.3.1 \
         liquidjs@10.31.0 \
-        mysql2@3.26.0 \
+        mysql2@3.26.1 \
         nodemailer@10.6.3 \
         protobufjs@8.8.1 \
         redbean-node@0.4.0 \
-        tar@8.1.0 \
+        tar@8.1.2 \
         ws@8.23.1 \
     # The runtime never installs packages. Removing the generated root lockfile
     # and package-shipped historical lockfiles stops image scanners from
