@@ -156,8 +156,8 @@ RUN cd /app \
         follow-redirects@1.16.3 \
         jsonata@2.3.2 \
         liquidjs@10.31.0 \
-        mysql2@3.26.1 \
-        nodemailer@10.6.4 \
+        mysql2@3.26.4 \
+        nodemailer@10.6.5 \
         protobufjs@8.8.1 \
         redbean-node@0.4.0 \
         tar@8.1.5 \
