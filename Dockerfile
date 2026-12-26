@@ -140,28 +140,28 @@ RUN cd /app \
         node_modules/engine.io-client/node_modules/ws \
         node_modules/socket.io-adapter/node_modules/ws \
     && npm pkg set \
-        "overrides.@louislam/sqlite3.tar=8.1.5" \
-        "overrides.@mapbox/node-pre-gyp.tar=8.1.5" \
-        "overrides.node-gyp.tar=8.1.5" \
-        "overrides.cacache.tar=8.1.5" \
-        "overrides[engine.io-client].ws=8.23.1" \
-        "overrides[socket.io-adapter].ws=8.23.1" \
+        "overrides.@louislam/sqlite3.tar=8.2.1" \
+        "overrides.@mapbox/node-pre-gyp.tar=8.2.1" \
+        "overrides.node-gyp.tar=8.2.1" \
+        "overrides.cacache.tar=8.2.1" \
+        "overrides[engine.io-client].ws=8.23.4" \
+        "overrides[socket.io-adapter].ws=8.23.4" \
     && npm install --save-exact --omit=dev --no-audit --no-fund \
         @azure/identity@4.14.1 \
-        @azure/msal-node@7.2.4 \
+        @azure/msal-node@7.2.5 \
         @grpc/grpc-js@1.14.7 \
-        axios@1.22.0 \
+        axios@1.23.0 \
         body-parser@2.4.0 \
         engine.io@6.6.13 \
         follow-redirects@1.16.3 \
-        jsonata@2.3.2 \
-        liquidjs@10.31.0 \
-        mysql2@3.26.4 \
-        nodemailer@10.6.5 \
+        jsonata@2.3.3 \
+        liquidjs@10.31.1 \
+        mysql2@3.27.0 \
+        nodemailer@11.3.0 \
         protobufjs@8.8.1 \
         redbean-node@0.4.0 \
-        tar@8.1.5 \
-        ws@8.23.1 \
+        tar@8.2.1 \
+        ws@8.23.4 \
     # The runtime never installs packages. Removing the generated root lockfile
     # and package-shipped historical lockfiles stops image scanners from
     # inventorying unreachable dev-only dependencies as runtime packages. The
