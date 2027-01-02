@@ -1,10 +1,10 @@
 # ╔═══════════════════════════════════════════════════════════════════════════╗
 # ║ Uptime Kuma Deployment                                                    ║
 # ╚═══════════════════════════════════════════════════════════════════════════╝
-ARG UPTIME_KUMA_VERSION=2.5.13
+ARG UPTIME_KUMA_VERSION=2.5.14
 
 # Pinned index digest: a retagged beta can never silently change the base.
-FROM louislam/uptime-kuma:${UPTIME_KUMA_VERSION}@sha256:d4cc60d8f4f2b103425ae4206ddbb2f2cc8f01b3280c7b9f9b4f1a5dc9eb279e
+FROM louislam/uptime-kuma:${UPTIME_KUMA_VERSION}@sha256:fd09f16a2ba7e7f46e41938c3bdd3c9be29838b5123f9c5699658316d6a96e8a
 
 # ── Build Args ────────────────────────────────────────────────────────────────
 ARG TARGETARCH
@@ -140,28 +140,28 @@ RUN cd /app \
         node_modules/engine.io-client/node_modules/ws \
         node_modules/socket.io-adapter/node_modules/ws \
     && npm pkg set \
-        "overrides.@louislam/sqlite3.tar=8.1.5" \
-        "overrides.@mapbox/node-pre-gyp.tar=8.1.5" \
-        "overrides.node-gyp.tar=8.1.5" \
-        "overrides.cacache.tar=8.1.5" \
-        "overrides[engine.io-client].ws=8.23.1" \
-        "overrides[socket.io-adapter].ws=8.23.1" \
+        "overrides.@louislam/sqlite3.tar=8.2.5" \
+        "overrides.@mapbox/node-pre-gyp.tar=8.2.5" \
+        "overrides.node-gyp.tar=8.2.5" \
+        "overrides.cacache.tar=8.2.5" \
+        "overrides[engine.io-client].ws=8.23.4" \
+        "overrides[socket.io-adapter].ws=8.23.4" \
     && npm install --save-exact --omit=dev --no-audit --no-fund \
         @azure/identity@4.14.1 \
-        @azure/msal-node@7.2.4 \
+        @azure/msal-node@7.2.6 \
         @grpc/grpc-js@1.14.7 \
-        axios@1.22.0 \
+        axios@1.23.0 \
         body-parser@2.4.0 \
         engine.io@6.6.13 \
         follow-redirects@1.16.3 \
-        jsonata@2.3.2 \
-        liquidjs@10.31.0 \
-        mysql2@3.26.4 \
-        nodemailer@10.6.5 \
+        jsonata@2.3.3 \
+        liquidjs@10.31.2 \
+        mysql2@3.27.0 \
+        nodemailer@11.4.1 \
         protobufjs@8.8.1 \
         redbean-node@0.4.0 \
-        tar@8.1.5 \
-        ws@8.23.1 \
+        tar@8.2.5 \
+        ws@8.23.4 \
     # The runtime never installs packages. Removing the generated root lockfile
     # and package-shipped historical lockfiles stops image scanners from
     # inventorying unreachable dev-only dependencies as runtime packages. The
